@@ -1,4 +1,5 @@
 using FCG.Notifications;
+using FCG.Notifications.Diagnostics;
 using FCG.Notifications.Delivery;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -48,6 +49,7 @@ if (!builder.Environment.IsDevelopment())
     builder.Logging.AddFilter("MassTransit", LogLevel.None);
     // O framework inclui caminho/query brutos nos logs HTTP; podem conter dados sensíveis.
     builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.None);
+    builder.Logging.AddStructuredLogging();
 }
 builder.Services.AddHealthChecks().AddCheck<NotificationStorageHealthCheck>("notifications-storage", tags: ["ready"]);
 var app = builder.Build();
@@ -56,6 +58,7 @@ if (builder.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<NotificationsDbContext>().Database.MigrateAsync();
 }
+app.UseCorrelationId();
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
     Predicate = _ => false
