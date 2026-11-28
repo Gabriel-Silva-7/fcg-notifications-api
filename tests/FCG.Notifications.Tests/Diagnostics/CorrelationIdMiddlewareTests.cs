@@ -2,6 +2,7 @@ using System.Diagnostics;
 using FCG.Notifications.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using Xunit;
 
 namespace FCG.Notifications.Tests.Diagnostics;
 
